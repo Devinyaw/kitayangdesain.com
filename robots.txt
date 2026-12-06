@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /blog-post.html
+
+Sitemap: https://kitayangdesain.com/sitemap.xml
