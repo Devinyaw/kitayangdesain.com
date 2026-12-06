@@ -207,6 +207,10 @@ main:focus { outline: none; }
   transition: border-color .3s var(--ease);
 }
 .site-header.is-scrolled { border-bottom-color: var(--line); }
+/* Home: header overlays the full-screen hero, transparent until the page is scrolled */
+.page-home .site-header { position: fixed; inset: 0 0 auto; transition: border-color .3s var(--ease), background-color .35s var(--ease), backdrop-filter .35s var(--ease); }
+.page-home .site-header.is-top { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.menu-open .site-header.is-top { background-color: rgba(247, 244, 240, .86); }
 .header-inner { height: 100%; display: flex; align-items: center; gap: 2rem; }
 .brand { margin-right: auto; font-family: var(--serif); font-size: 1.45rem; font-weight: 600; line-height: 1; letter-spacing: .005em; color: var(--ink); }
 .brand span { color: var(--accent-ink); }
@@ -373,8 +377,8 @@ body.cursor-hover .cursor-ring::after { transform: scale(1.5); opacity: .9; }
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: flex-end;
-  min-height: calc(100svh - var(--header-h));
-  padding-block: clamp(3rem, 8vh, 6rem) clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  min-height: 100svh;
+  padding-block: calc(var(--header-h) + clamp(2rem, 6vh, 4rem)) clamp(3.5rem, 2rem + 5vw, 6.5rem);
 }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -382,7 +386,15 @@ body.cursor-hover .cursor-ring::after { transform: scale(1.5); opacity: .9; }
     radial-gradient(ellipse 80% 60% at 75% 35%, rgba(200, 169, 110, .17), transparent 60%),
     radial-gradient(ellipse 60% 80% at 12% 88%, rgba(139, 94, 60, .09), transparent 55%);
 }
-.hero-rule { position: absolute; top: 0; right: clamp(2rem, 14vw, 14rem); width: 1px; height: 42vh; background: linear-gradient(transparent, var(--accent), transparent); opacity: .55; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle 22rem at var(--mx, 75%) var(--my, 35%), rgba(200, 169, 110, .16), transparent 70%);
+  opacity: 0; transition: opacity .6s var(--ease);
+}
+.hero.is-pointer::after { opacity: 1; }
+.hero-field {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none;
+}
 .hero .display { max-width: 11ch; margin: .5rem 0 clamp(2rem, 4vw, 3rem); }
 .hero-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem; }
 .hero-foot .lead { max-width: 30rem; }

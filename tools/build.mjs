@@ -442,7 +442,7 @@ function homePage(lang) {
 
   const body = `
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-rule" aria-hidden="true"></div>
+  <canvas class="hero-field" aria-hidden="true"></canvas>
   <div class="container hero-inner">
     <p class="eyebrow eyebrow--rule hero-anim">${esc(h.eyebrow)}</p>
     <h1 class="display hero-anim" id="hero-title">${h.heading}</h1>
