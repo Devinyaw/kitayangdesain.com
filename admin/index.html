@@ -238,6 +238,15 @@ input,textarea,select{font-family:var(--sans);}
 #blog-overlay.open{opacity:1;visibility:visible;}
 #blog-panel{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:var(--bg);z-index:101;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .36s var(--ease);overflow:hidden;}
 #blog-panel.open{transform:translateX(0);}
+#site-overlay{position:fixed;inset:0;z-index:100;background:rgba(26,23,20,.55);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;}
+#site-overlay.open{opacity:1;visibility:visible;}
+#site-panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--bg);z-index:101;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .36s var(--ease);overflow:hidden;}
+#site-panel.open{transform:translateX(0);}
+#site-img-wrap{display:none;margin-top:.85rem;border:1px solid var(--border);border-radius:6px;overflow:hidden;position:relative;}
+#site-img-prev{width:100%;height:220px;object-fit:cover;object-position:top;display:block;}
+.adm-thumb.site-thumb img{object-position:top;}
+.adm-link{font-size:.72rem;color:var(--accent);text-decoration:none;}
+.adm-link:hover{text-decoration:underline;}
 #blog-color-prev{width:75px;height:56px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;border:1px solid var(--border);transition:background .3s;}
 
 /* TOAST */
@@ -257,6 +266,7 @@ input,textarea,select{font-family:var(--sans);}
   .f2{grid-template-columns:1fr;}
   #panel{width:100vw;}
   #blog-panel{width:100vw;}
+  #site-panel{width:100vw;}
 }
 @media(max-width:420px){.adm-actions{flex-wrap:wrap;}.topbar{flex-direction:column;align-items:flex-start;}.adm-search{width:100%;}}
   </style>
@@ -311,6 +321,7 @@ input,textarea,select{font-family:var(--sans);}
       <button id="tab-portfolio" class="active" onclick="switchTab('portfolio')"><span class="s-icon">🖼</span> Portofolio</button>
       <button id="tab-blog" onclick="switchTab('blog')"><span class="s-icon">📝</span> Blog Artikel</button>
       <button id="tab-gallery" onclick="switchTab('gallery')"><span class="s-icon">📸</span> Galeri</button>
+      <button id="tab-websites" onclick="switchTab('websites')"><span class="s-icon">🌐</span> Website</button>
       <a href="/portfolio.html" target="_blank"><span class="s-icon">↗</span> Halaman Publik</a>
       <a href="/" target="_blank"><span class="s-icon">🏠</span> Website Utama</a>
 
@@ -631,9 +642,77 @@ input,textarea,select{font-family:var(--sans);}
   </div>
 </div>
 
+<!-- ══ WEBSITE PANEL FORM ══════════════════════════════════ -->
+<div id="site-overlay"></div>
+<div id="site-panel">
+  <div class="panel-hdr">
+    <h2 id="site-panel-title">+ Tambah Website</h2>
+    <button id="btn-close-site-panel">✕</button>
+  </div>
+
+  <div class="panel-body">
+    <form id="site-form" onsubmit="return false">
+      <div class="form-status" id="site-form-status"></div>
+
+      <div class="fdiv">Informasi Website</div>
+      <div class="fg">
+        <label class="fl" for="s-name">Nama Website <span class="fr">*</span></label>
+        <input class="fi" id="s-name" type="text" placeholder="cth: SamudraLine Freight" required/>
+      </div>
+      <div class="f2">
+        <div class="fg">
+          <label class="fl" for="s-url">Alamat (URL) <span class="fr">*</span></label>
+          <input class="fi" id="s-url" type="url" placeholder="https://contoh.com" required/>
+          <div class="fhint">Pakai alamat publik, bukan link preview yang minta login.</div>
+        </div>
+        <div class="fg">
+          <label class="fl" for="s-year">Tahun</label>
+          <input class="fi" id="s-year" type="text" placeholder="2026" maxlength="4"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl" for="s-tags">Tag</label>
+        <input class="fi" id="s-tags" type="text" placeholder="Desain UI, E-commerce, SEO (pisahkan dengan koma)"/>
+      </div>
+
+      <div class="fdiv">Screenshot</div>
+      <div class="fg">
+        <div class="img-drop">
+          <input type="file" id="s-image" accept="image/*"/>
+          <div class="img-drop-ico">🖥</div>
+          <div class="img-drop-txt">Klik atau drag screenshot ke sini</div>
+          <div class="img-drop-hint">Screenshot halaman penuh, lebar desktop (±1280px). Saat kartu di-hover, gambar bergulir ke bawah.</div>
+        </div>
+        <div id="site-img-wrap">
+          <img id="site-img-prev" src="" alt="Preview"/>
+          <button type="button" id="btn-rm-site-img" style="position:absolute;top:.45rem;right:.45rem;background:rgba(26,23,20,.65);color:#fff;border-radius:100px;padding:.2rem .65rem;font-size:.68rem;font-weight:500">✕ Hapus</button>
+        </div>
+      </div>
+
+      <div class="fdiv">Deskripsi</div>
+      <div class="fg">
+        <label class="fl" for="s-desc">Deskripsi (Indonesia) <span class="fr">*</span></label>
+        <textarea class="ft" id="s-desc" rows="3" placeholder="Apa isi situsnya, fitur utamanya..." required></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl" for="s-desc-en">Deskripsi (English)</label>
+        <textarea class="ft" id="s-desc-en" rows="3" placeholder="Opsional. Kalau kosong, versi EN memakai deskripsi Indonesia."></textarea>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel-ftr">
+    <button class="adm-btn primary" id="site-submit-btn"
+      onclick="document.getElementById('site-form').dispatchEvent(new Event('submit'))">
+      Simpan Website
+    </button>
+    <button class="adm-btn outline" id="btn-cancel-site">Batal</button>
+  </div>
+</div>
+
 <div id="admin-toast"></div>
 
-<script src="../assets/js/storage.js?v=20260520"></script>
-<script src="admin.js?v=20260520"></script>
+<script src="../assets/js/storage.js?v=20261207"></script>
+<script src="admin.js?v=20261207"></script>
 </body>
 </html>

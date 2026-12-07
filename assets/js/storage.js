@@ -580,3 +580,120 @@ const GalleryStorage = {
 };
 
 window.GalleryStorage = GalleryStorage;
+/* ============================================================
+   WEBSITE STORAGE ENGINE — Section "Website" di halaman Portofolio
+   Data : [ { id, name, url, year, tags[], description, description_en, image, order } ]
+============================================================ */
+const KYD_SITES_KEY   = 'kyd_websites_v1';
+const KYD_SITES_DRAFT = 'kyd_websites_draft_pending';
+
+const WebsiteStorage = {
+  _norm(list) {
+    return (Array.isArray(list) ? list : [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((s, i) => ({ id: s.id || 'site-' + Date.now() + '-' + i, ...s }));
+  },
+  async fetchPublic() {
+    const res = await fetch('/data/websites.json?_=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return this._norm(await res.json());
+  },
+  getAll() {
+    try { return this._norm(JSON.parse(localStorage.getItem(KYD_SITES_KEY) || '[]')); }
+    catch { return []; }
+  },
+  setAll(items) {
+    try { localStorage.setItem(KYD_SITES_KEY, JSON.stringify(items)); return true; }
+    catch (e) {
+      if (e.name === 'QuotaExceededError') alert('⚠️ Penyimpanan penuh!\nKecilkan screenshot atau hapus website lain.');
+      return false;
+    }
+  },
+  _save(items) {
+    items.forEach((s, i) => { s.order = i; });
+    if (!this.setAll(items)) return false;
+    localStorage.setItem(KYD_SITES_DRAFT, '1');
+    return true;
+  },
+  hasDraft() { return !!localStorage.getItem(KYD_SITES_DRAFT); },
+  clearDraft() { localStorage.removeItem(KYD_SITES_DRAFT); },
+  add(data) {
+    const items = this.getAll();
+    const item = { id: 'site-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...data };
+    items.push(item);
+    return this._save(items) ? item : null;
+  },
+  update(id, data) {
+    const items = this.getAll();
+    const i = items.findIndex(s => s.id === id);
+    if (i < 0) return null;
+    items[i] = { ...items[i], ...data };
+    return this._save(items) ? items[i] : null;
+  },
+  remove(id) { return this._save(this.getAll().filter(s => s.id !== id)); },
+  reorder(fromIdx, toIdx) {
+    const items = this.getAll();
+    const [moved] = items.splice(fromIdx, 1);
+    items.splice(toIdx, 0, moved);
+    this._save(items);
+    return items;
+  },
+  /* Data yang di-deploy: tanpa id internal */
+  exportData() { return this.getAll().map(({ id, ...s }) => s); },
+  exportJSON() {
+    const blob = new Blob([JSON.stringify(this.exportData(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'websites.json';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+  },
+  importJSON(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const items = this._norm(JSON.parse(e.target.result));
+          this._save(items);
+          resolve(items.length);
+        } catch (err) { reject(err); }
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file'));
+      reader.readAsText(file);
+    });
+  },
+  /* Screenshot halaman: skala berdasarkan lebar (bukan sisi terpanjang)
+     supaya screenshot panjang tetap tajam; tinggi dipotong maks 3200px. */
+  compressScreenshot(file, maxW = 1280, maxH = 3200, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      if (!file?.type.startsWith('image/')) { reject(new Error('File bukan gambar.')); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.min(Math.round(img.height * scale), maxH);
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, Math.round(img.width * scale), Math.round(img.height * scale));
+          let out = canvas.toDataURL('image/webp', quality);
+          if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
+          resolve(out);
+        };
+        img.onerror = () => reject(new Error('Gagal memuat gambar.'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file.'));
+      reader.readAsDataURL(file);
+    });
+  },
+  storageSize() {
+    const bytes = new Blob([localStorage.getItem(KYD_SITES_KEY) || '']).size;
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+};
+window.WebsiteStorage = WebsiteStorage;

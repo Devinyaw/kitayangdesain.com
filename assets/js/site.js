@@ -35,6 +35,19 @@
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
+  /* ── Nav dropdown (desktop) ───────────────────────────── */
+  $$('.nav-sub-toggle').forEach(function (btn) {
+    var item = btn.parentElement;
+    var setOpen = function (open) { btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
+    item.addEventListener('mouseleave', function () { setOpen(false); });
+    item.addEventListener('focusout', function (e) { if (!item.contains(e.relatedTarget)) setOpen(false); });
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!item.contains(e.target)) setOpen(false); });
+  });
+
   /* ── Mobile menu ──────────────────────────────────────── */
   var toggle = $('.menu-toggle');
   var menu = $('#mobile-menu');
@@ -262,7 +275,7 @@
     var byslug = {};
     items.forEach(function (w) { byslug[w.slug] = w; });
     var modal = $('#work-modal');
-    var cards = $$('.work-list [data-work]');
+    var cards = $$('[data-work]');
     var canDialog = modal && typeof modal.showModal === 'function';
     var current = null;
 
@@ -298,23 +311,53 @@
       if (lang) node.setAttribute('lang', lang); else node.removeAttribute('lang');
     };
 
+    var stage = el('wm-stage');
+    var thumbs = el('wm-thumbs');
+
+    function showImage(w, i) {
+      stage.innerHTML = '';
+      var im = document.createElement('img');
+      im.src = w.images[i];
+      im.alt = w.images.length > 1 ? w.title + ', ' + (i + 1) + '/' + w.images.length : w.title;
+      im.decoding = 'async';
+      stage.appendChild(im);
+      if (w.images.length > 1) {
+        var count = document.createElement('span');
+        count.className = 'modal-count';
+        count.setAttribute('aria-hidden', 'true');
+        count.textContent = (i + 1) + ' / ' + w.images.length;
+        stage.appendChild(count);
+      }
+      $$('button', thumbs).forEach(function (b, k) {
+        if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      });
+    }
+
     function render(w) {
-      var media = el('wm-media');
-      media.style.setProperty('--c', w.color);
-      media.innerHTML = '';
-      if (w.images && w.images.length) {
-        w.images.forEach(function (src, i) {
-          var im = document.createElement('img');
-          im.src = src;
-          im.alt = i === 0 ? w.title : w.title + ' — ' + (i + 1);
-          im.decoding = 'async';
-          media.appendChild(im);
-        });
+      stage.style.setProperty('--c', w.color);
+      thumbs.innerHTML = '';
+      var imgs = w.images || [];
+      thumbs.hidden = imgs.length < 2;
+      if (imgs.length) {
+        if (imgs.length > 1) {
+          imgs.forEach(function (src, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('aria-label', w.title + ', ' + (i + 1));
+            var t = document.createElement('img');
+            t.src = src; t.alt = ''; t.loading = 'lazy'; t.decoding = 'async';
+            b.appendChild(t);
+            b.addEventListener('click', function () { showImage(w, i); });
+            thumbs.appendChild(b);
+          });
+        }
+        showImage(w, 0);
       } else {
+        stage.innerHTML = '';
         var ph = document.createElement('span');
         ph.className = 'work-placeholder';
         ph.textContent = w.title;
-        media.appendChild(ph);
+        stage.appendChild(ph);
       }
       setText('wm-cat', [w.cat, w.year].filter(Boolean).join(' · '));
       setText('wm-title', w.title);
@@ -346,8 +389,7 @@
       render(w);
       if (!modal.open) modal.showModal();
       history.replaceState(null, '', '#' + slug);
-      $('.modal-body', modal).scrollTop = 0;
-      $('.modal-media', modal).scrollTop = 0;
+      $('.modal-content', modal).scrollTop = 0;
       $('.modal-inner', modal).scrollTop = 0;
       updateNav();
     }
@@ -373,7 +415,7 @@
       if (e.key === 'ArrowRight') step(1);
     });
     modal.addEventListener('close', function () {
-      var card = current && $('.work-list [data-work="' + current + '"]');
+      var card = current && $('[data-work="' + current + '"]');
       current = null;
       history.replaceState(null, '', location.pathname + location.search);
       if (card) card.focus({ preventScroll: true });

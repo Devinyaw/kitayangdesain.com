@@ -2,84 +2,98 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kitayangdesain.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/portfolio.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/portfolio.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/portfolio.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/portfolio.html"/>
   </url>
   <url>
-    <loc>https://kitayangdesain.com/profile.html</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/profile.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/profile.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/profile.html"/>
+    <loc>https://kitayangdesain.com/about.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/about.html"/>
+  </url>
+  <url>
+    <loc>https://kitayangdesain.com/founder.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/founder.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/founder.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/founder.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/venture.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/venture.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/venture.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/venture.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/blog.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/blog.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/blog.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/blog.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/collab.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/collab.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/collab.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/collab.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/en/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/en/portfolio.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/portfolio.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/portfolio.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/portfolio.html"/>
   </url>
   <url>
-    <loc>https://kitayangdesain.com/en/profile.html</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/profile.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/profile.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/profile.html"/>
+    <loc>https://kitayangdesain.com/en/about.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/about.html"/>
+  </url>
+  <url>
+    <loc>https://kitayangdesain.com/en/founder.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/founder.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/founder.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/founder.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/en/venture.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/venture.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/venture.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/venture.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/en/blog.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/blog.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/blog.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/blog.html"/>
   </url>
   <url>
     <loc>https://kitayangdesain.com/en/collab.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://kitayangdesain.com/collab.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kitayangdesain.com/en/collab.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitayangdesain.com/collab.html"/>

@@ -22,6 +22,10 @@
   let blogEditingId   = null;
   let blogPendingImg  = null;
   let blogDragSrcIdx  = null;
+  let allSites       = [];
+  let siteEditingId  = null;
+  let sitePendingImg = null;
+  let siteDragIdx    = null;
 
   const $ = id => document.getElementById(id);
 
@@ -181,16 +185,30 @@
       }
     }
 
+    // Website: pola sama
+    if (WebsiteStorage.hasDraft()) {
+      allSites = WebsiteStorage.getAll();
+    } else {
+      try {
+        allSites = await WebsiteStorage.fetchPublic();
+        WebsiteStorage.setAll(allSites);
+      } catch (e) {
+        allSites = WebsiteStorage.getAll();
+      }
+    }
+
     renderList(allItems);
     renderBlogList(allBlogPosts);
     updateSidebar();
     bindFormEvents();
     bindBlogFormEvents();
+    bindSiteFormEvents();
     bindSearch();
 
     $('btn-new')?.addEventListener('click', () => {
       if (currentTab === 'blog') openBlogNew();
       else if (currentTab === 'gallery') galAddPhotos();
+      else if (currentTab === 'websites') openSiteNew();
       else openNew();
     });
     $('btn-deploy')?.addEventListener('click', doDeploy);
@@ -208,6 +226,7 @@
     $('tab-portfolio')?.classList.toggle('active', tab === 'portfolio');
     $('tab-blog')?.classList.toggle('active', tab === 'blog');
     $('tab-gallery')?.classList.toggle('active', tab === 'gallery');
+    $('tab-websites')?.classList.toggle('active', tab === 'websites');
 
     // Toggle topbar
     const topbar = document.querySelector('.topbar');
@@ -269,6 +288,25 @@
       bindGalleryUpload();
       renderGalleryGrid();
       updateSidebar();
+    } else if (tab === 'websites') {
+      if (topbar) {
+        topbar.querySelector('.topbar-l').innerHTML = `<span id="item-count"></span>`;
+        const newBtn = topbar.querySelector('#btn-new-topbar');
+        if (newBtn) { newBtn.style.display = ''; newBtn.textContent = '+ Tambah Website'; }
+      }
+      if (content) {
+        content.innerHTML = `
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:.78rem;color:var(--fg2);line-height:1.8;display:flex;align-items:flex-start;gap:.75rem;">
+            <span style="font-size:1.25rem;flex-shrink:0">🌐</span>
+            <span>
+              <strong style="color:var(--fg)">Website:</strong>
+              Situs buatan kita yang tampil di bagian <em>Website</em> halaman Portofolio. Drag untuk mengurutkan, lalu klik <strong>Deploy</strong>.
+            </span>
+          </div>
+          <div id="site-list"></div>`;
+      }
+      renderSiteList();
+      updateSidebar();
     } else {
       if (topbar) {
         topbar.querySelector('.topbar-l').innerHTML = `
@@ -315,6 +353,11 @@
       setText('sidebar-storage', GalleryStorage.storageSize() + ' / ~5MB');
       const draftBanner = $('draft-banner');
       if (draftBanner) draftBanner.style.display = GalleryStorage.hasDraft() ? 'block' : 'none';
+    } else if (currentTab === 'websites') {
+      setText('sidebar-count',   allSites.length + ' website');
+      setText('sidebar-storage', WebsiteStorage.storageSize() + ' / ~5MB');
+      const draftBanner = $('draft-banner');
+      if (draftBanner) draftBanner.style.display = WebsiteStorage.hasDraft() ? 'block' : 'none';
     } else {
       setText('sidebar-count',   allBlogPosts.length + ' artikel');
       setText('sidebar-storage', BlogStorage.storageSize() + ' / ~5MB');
@@ -606,6 +649,9 @@
     } else if (currentTab === 'gallery') {
       GalleryStorage.exportJSON();
       toast('✓ gallery.json didownload');
+    } else if (currentTab === 'websites') {
+      WebsiteStorage.exportJSON();
+      toast('✓ websites.json didownload');
     } else {
       PortfolioStorage.exportJSON();
       toast('✓ portfolio.json didownload');
@@ -614,10 +660,11 @@
 
   /* ── DEPLOY ────────────────────────────────────────────── */
   async function doDeploy() {
-    const type = currentTab === 'blog' ? 'blog' : currentTab === 'gallery' ? 'gallery' : 'portfolio';
+    const type = ['blog', 'gallery', 'websites'].includes(currentTab) ? currentTab : 'portfolio';
     let data;
     if (type === 'blog') data = BlogStorage.getAll();
     else if (type === 'gallery') data = { gallery: GalleryStorage.getAll() };
+    else if (type === 'websites') data = WebsiteStorage.exportData();
     else data = PortfolioStorage.getAll();
 
     const token = getToken();
@@ -638,6 +685,7 @@
         toast('✓ ' + type + '.json berhasil di-deploy ke GitHub!');
         if (type === 'blog') BlogStorage.clearDraft();
         else if (type === 'gallery') GalleryStorage.clearDraft();
+        else if (type === 'websites') WebsiteStorage.clearDraft();
         else PortfolioStorage.clearDraft();
         updateSidebar();
       } else if (res.status === 401) {
@@ -666,6 +714,11 @@
         allGalleryItems = GalleryStorage.getAll();
         renderGalleryGrid();
         toast('✓ ' + count + ' foto berhasil diimport');
+      } else if (currentTab === 'websites') {
+        const count = await WebsiteStorage.importJSON(file);
+        allSites = WebsiteStorage.getAll();
+        renderSiteList();
+        toast('✓ ' + count + ' website berhasil diimport');
       } else {
         const count = await PortfolioStorage.importJSON(file);
         allItems = PortfolioStorage.getAll();
@@ -690,6 +743,14 @@
       allGalleryItems = GalleryStorage.reset();
       renderGalleryGrid();
       toast('Galeri direset');
+    } else if (currentTab === 'websites') {
+      if (!confirm('Buang perubahan website yang belum di-deploy?\nData kembali ke versi yang sedang online.')) return;
+      WebsiteStorage.clearDraft();
+      WebsiteStorage.fetchPublic().then(list => {
+        allSites = list; WebsiteStorage.setAll(list);
+        renderSiteList(); updateSidebar();
+        toast('Website dikembalikan ke versi online');
+      }).catch(err => toast('✗ Gagal memuat data online: ' + err.message));
     } else {
       if (!confirm('Reset semua data ke default?\nTidak bisa dibatalkan!')) return;
       allItems = PortfolioStorage.reset();
@@ -804,6 +865,190 @@
     updateSidebar();
     toast('Foto dihapus');
   };
+
+  /* ============================================================
+     WEBSITE MANAGEMENT — section "Website" di halaman Portofolio
+  ============================================================ */
+
+  function renderSiteList() {
+    const list = $('site-list');
+    if (!list) return;
+    setText('item-count', allSites.length + ' website');
+
+    if (!allSites.length) {
+      list.innerHTML = `
+        <div class="adm-empty">
+          <div style="font-size:2.5rem;margin-bottom:.75rem">🌐</div>
+          <p>Belum ada website.<br>Klik <strong>+ Tambah Website</strong> untuk mulai.</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = allSites.map((s, idx) => `
+      <div class="adm-item" draggable="true" data-id="${x(s.id)}" data-idx="${idx}">
+        <div class="adm-drag" title="Drag untuk urutkan">⠿</div>
+        <div class="adm-thumb site-thumb" style="background:#EEEAE4">
+          ${s.image
+            ? `<img src="${x(s.image)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:4px">`
+            : '<span style="font-size:1.6rem">🌐</span>'}
+        </div>
+        <div class="adm-info">
+          <div class="adm-title">${x(s.name)}</div>
+          <div class="adm-meta">
+            <a class="adm-link" href="${x(s.url)}" target="_blank" rel="noopener">${x(String(s.url || '').replace(/^https?:\/\//, '').replace(/\/$/, ''))} ↗</a>
+            ${s.year ? `<span>· ${x(s.year)}</span>` : ''}
+            ${s.image ? '' : '<span style="color:var(--danger)">· belum ada screenshot</span>'}
+          </div>
+          <div class="adm-tags">${(s.tags || []).slice(0, 4).map(t => `<span class="adm-tag">${x(t)}</span>`).join('')}</div>
+        </div>
+        <div class="adm-actions">
+          <button class="adm-btn outline" onclick="siteEdit('${x(s.id)}')">Edit</button>
+          <button class="adm-btn danger" onclick="siteDel('${x(s.id)}')">Hapus</button>
+        </div>
+      </div>`).join('');
+
+    bindSiteDrag();
+    updateSidebar();
+  }
+
+  function bindSiteDrag() {
+    document.querySelectorAll('#site-list .adm-item[draggable]').forEach(row => {
+      row.addEventListener('dragstart', e => {
+        siteDragIdx = parseInt(row.dataset.idx);
+        row.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      row.addEventListener('dragend',  () => row.classList.remove('dragging'));
+      row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('drag-over'); });
+      row.addEventListener('dragleave',() => row.classList.remove('drag-over'));
+      row.addEventListener('drop', e => {
+        e.preventDefault(); row.classList.remove('drag-over');
+        const to = parseInt(row.dataset.idx);
+        if (siteDragIdx !== null && siteDragIdx !== to) {
+          allSites = WebsiteStorage.reorder(siteDragIdx, to);
+          renderSiteList();
+          toast('✓ Urutan diubah, klik Deploy untuk push ke GitHub');
+        }
+        siteDragIdx = null;
+      });
+    });
+  }
+
+  function openSiteNew() {
+    siteEditingId = null; sitePendingImg = null;
+    $('site-form')?.reset();
+    setVal('s-year', String(new Date().getFullYear()));
+    hideSitePreview(); setSiteStatus('');
+    setText('site-panel-title', '+ Tambah Website');
+    setText('site-submit-btn', 'Simpan Website');
+    openSitePanel();
+  }
+
+  window.siteEdit = function (id) {
+    const s = allSites.find(i => i.id === id);
+    if (!s) return;
+    siteEditingId = id;
+    sitePendingImg = s.image || null;
+    setVal('s-name', s.name);
+    setVal('s-url', s.url);
+    setVal('s-year', s.year);
+    setVal('s-tags', (s.tags || []).join(', '));
+    setVal('s-desc', s.description || '');
+    setVal('s-desc-en', s.description_en || '');
+    s.image ? showSitePreview(s.image) : hideSitePreview();
+    setSiteStatus('');
+    setText('site-panel-title', 'Edit Website');
+    setText('site-submit-btn', 'Update Website');
+    openSitePanel();
+  };
+
+  window.siteDel = function (id) {
+    const s = allSites.find(i => i.id === id);
+    if (!s || !confirm(`Hapus website "${s.name}" dari portofolio?`)) return;
+    WebsiteStorage.remove(id);
+    allSites = WebsiteStorage.getAll();
+    renderSiteList();
+    toast(`✓ "${s.name}" dihapus, klik Deploy untuk menerapkan`);
+  };
+
+  function openSitePanel() {
+    $('site-panel')?.classList.add('open');
+    $('site-overlay')?.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('s-name')?.focus(), 80);
+  }
+  function closeSitePanel() {
+    $('site-panel')?.classList.remove('open');
+    $('site-overlay')?.classList.remove('open');
+    document.body.style.overflow = '';
+    siteEditingId = null; sitePendingImg = null;
+  }
+
+  function bindSiteFormEvents() {
+    $('btn-close-site-panel')?.addEventListener('click', closeSitePanel);
+    $('btn-cancel-site')?.addEventListener('click', closeSitePanel);
+    $('site-overlay')?.addEventListener('click', closeSitePanel);
+    $('site-form')?.addEventListener('submit', e => { e.preventDefault(); saveSite(); });
+
+    $('s-image')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      setSiteStatus('⏳ Memproses screenshot...', 'info');
+      try {
+        sitePendingImg = await WebsiteStorage.compressScreenshot(file);
+        showSitePreview(sitePendingImg);
+        setSiteStatus(`✓ Screenshot siap (${imgSize(sitePendingImg)})`, 'success');
+      } catch (err) {
+        setSiteStatus('✗ ' + err.message, 'error');
+      }
+      e.target.value = '';
+    });
+
+    $('btn-rm-site-img')?.addEventListener('click', () => {
+      sitePendingImg = null;
+      hideSitePreview();
+      setSiteStatus('Screenshot dihapus.', 'info');
+    });
+  }
+
+  function saveSite() {
+    const name = ($('s-name')?.value || '').trim();
+    let url = ($('s-url')?.value || '').trim();
+    const description = ($('s-desc')?.value || '').trim();
+    if (!name) { setSiteStatus('✗ Nama website wajib diisi.', 'error'); return; }
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)) { setSiteStatus('✗ Alamat website tidak valid (cth: https://contoh.com).', 'error'); return; }
+    if (!description) { setSiteStatus('✗ Deskripsi wajib diisi.', 'error'); return; }
+    if (!sitePendingImg) { setSiteStatus('✗ Upload screenshot dulu supaya kartunya tidak kosong.', 'error'); return; }
+
+    const payload = {
+      name,
+      url: url.replace(/\/$/, ''),
+      year: ($('s-year')?.value || '').trim() || String(new Date().getFullYear()),
+      tags: ($('s-tags')?.value || '').split(',').map(t => t.trim()).filter(Boolean),
+      description,
+      description_en: ($('s-desc-en')?.value || '').trim(),
+      image: sitePendingImg,
+    };
+
+    const saved = siteEditingId ? WebsiteStorage.update(siteEditingId, payload) : WebsiteStorage.add(payload);
+    if (!saved) { setSiteStatus('✗ Gagal menyimpan (storage penuh?)', 'error'); return; }
+    allSites = WebsiteStorage.getAll();
+    renderSiteList();
+    setSiteStatus(`✓ "${saved.name}" tersimpan!`, 'success');
+    toast('✓ Tersimpan, klik Deploy untuk push ke GitHub');
+    setTimeout(closeSitePanel, 900);
+  }
+
+  function showSitePreview(src) {
+    const w = $('site-img-wrap'); const i = $('site-img-prev');
+    if (i) i.src = src; if (w) w.style.display = 'block';
+  }
+  function hideSitePreview() { const w = $('site-img-wrap'); if (w) w.style.display = 'none'; }
+  function setSiteStatus(msg, type) {
+    const el = $('site-form-status'); if (!el) return;
+    el.textContent = msg; el.className = 'form-status ' + (type || '');
+  }
 
   /* ============================================================
      BLOG MANAGEMENT

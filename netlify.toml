@@ -5,6 +5,19 @@
   # src/content.mjs + data/*.json. Tanpa dependensi tambahan.
   command = "node tools/build.mjs"
 
+# Halaman Profil lama kini menjadi halaman Founder
+[[redirects]]
+  from = "/profile.html"
+  to = "/founder.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/profile.html"
+  to = "/en/founder.html"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/admin"
   to = "/admin/index.html"

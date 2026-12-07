@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Kitayangdesain",
+    "url": "https://kitayangdesain.com",
+    "year": "2026",
+    "tags": [
+      "Desain UI",
+      "Static Site",
+      "SEO",
+      "Dwibahasa"
+    ],
+    "description": "Situs portofolio studio dengan dua bahasa (ID/EN), panel admin untuk konten, dan halaman statis yang cepat serta ramah mesin pencari.",
+    "description_en": "Studio portfolio site in two languages (ID/EN), with an admin panel for content and fast, search-friendly static pages.",
+    "image": "/assets/img/websites/kitayangdesain.webp",
+    "order": 0
+  },
+  {
+    "name": "SamudraLine Freight",
+    "url": "https://samudraline-freight.vercel.app",
+    "year": "2026",
+    "tags": [
+      "Desain UI",
+      "Logistik",
+      "Pelacakan Kargo",
+      "SEO"
+    ],
+    "description": "Situs freight forwarder ekspor-impor B2B: jadwal sailing mingguan, pelacakan kontainer, kalkulator CBM, dan formulir permintaan tarif (RFQ) online.",
+    "description_en": "B2B export-import freight forwarder site: weekly sailing schedule, container tracking, a CBM calculator, and an online request-for-quote (RFQ) form.",
+    "image": "/assets/img/websites/samudraline-freight.webp",
+    "order": 1
+  }
+]
