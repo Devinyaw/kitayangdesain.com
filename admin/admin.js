@@ -705,7 +705,7 @@
         toast('✗ Sesi habis, silakan login ulang');
         doLogout();
       } else {
-        toast('✗ Deploy gagal: ' + (result.error || 'Unknown error'));
+        toast('✗ Deploy gagal. ' + (result.error || 'Unknown error'), 10000);
       }
     } catch (ex) {
       toast('✗ Gagal terhubung ke server: ' + ex.message);
