@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { translateItems } from './_lib/translate.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -21,6 +22,9 @@ export default async (req) => {
   const branch = process.env.GITHUB_BRANCH || 'main';
 
   if (!ghToken || !repo) return json({ error: 'Server not configured' }, 500);
+
+  // Isi versi Inggris (field *_en) otomatis lewat DeepL. Gagal terjemah tidak menggagalkan deploy.
+  const i18n = Array.isArray(data) ? await translateItems(type, data) : { translated: 0, skipped: 0 };
 
   const gh = (url, opts = {}) =>
     fetch('https://api.github.com' + url, {
@@ -90,7 +94,9 @@ export default async (req) => {
     return json({
       success: true,
       commit: `https://github.com/${repo}/commit/${newCommitSha}`,
-      message: `${type}.json updated`
+      message: `${type}.json updated`,
+      i18n,
+      data
     }, 200);
 
   } catch (err) {

@@ -62,6 +62,8 @@ function uniqueSlugger() {
 /* Localised field: post.title_en falls back to post.title */
 const loc = (obj, field, lang) => (lang === 'en' && obj[`${field}_en`]) || obj[field] || '';
 const isFallback = (obj, field, lang) => lang === 'en' && !obj[`${field}_en`] && !!obj[field];
+/* Tags: tags_en (same length, from the admin auto-translation) falls back to tags */
+const locTags = (obj, lang) => (lang === 'en' && Array.isArray(obj.tags_en) && obj.tags_en.length ? obj.tags_en : obj.tags || []);
 
 /* ── Dates & reading time ────────────────────────────────── */
 const ID_MONTHS = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
@@ -468,7 +470,7 @@ function siteCard(s, lang) {
           ${s.year ? `<span class="work-year">${esc(s.year)}</span>` : ''}
         </div>
         ${desc ? `<p class="site-desc"${isFallback(s, 'description', lang) ? ' lang="id"' : ''}>${esc(desc)}</p>` : ''}
-        ${s.tags.length ? `<ul class="tags" role="list">${s.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${s.tags.length ? `<ul class="tags" role="list">${locTags(s, lang).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <a class="site-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(p.visit)} <span class="site-host">${esc(s.host)}</span> ${icon.arrowUpRight}<span class="sr-only"> ${esc(p.newTab)}</span></a>
       </div>
     </article>`;
@@ -481,7 +483,7 @@ function worksJson(list, lang) {
     client: w.client || '',
     year: w.year,
     cat: catLabel(w, lang),
-    tags: w.tags,
+    tags: locTags(w, lang),
     desc: loc(w, 'description', lang),
     descLang: isFallback(w, 'description', lang) ? 'id' : '',
     result: loc(w, 'result', lang),

@@ -39,10 +39,20 @@ python -m http.server 8000   # lalu buka http://localhost:8000
 
 ## Konten Inggris untuk data admin
 
-Field opsional berakhiran `_en` dipakai di versi Inggris; jika kosong, teks Indonesia dipakai.
+Field berakhiran `_en` dipakai di versi Inggris; jika kosong, teks Indonesia dipakai.
+
+**Terjemahan otomatis.** Di admin cukup isi bahasa Indonesia. Saat **Deploy**, `functions/deploy.mjs` menerjemahkan
+field yang baru atau berubah lewat DeepL (`functions/_lib/translate.mjs`) lalu menyimpannya ke field `_en`.
+`_i18n` mencatat sidik teks Indonesia yang sudah diterjemahkan, jadi teks yang tidak berubah tidak diterjemahkan ulang.
+Field `_en` yang ditulis manual (tanpa catatan `_i18n`) dibiarkan.
+
+- Butuh environment variable Netlify `DEEPL_API_KEY` (DeepL API Free, kunci berakhiran `:fx`)
+- Bila kunci kosong, kuota habis, atau DeepL error: deploy tetap jalan, versi EN memakai teks Indonesia dulu
+- Yang diterjemahkan: karya (judul, deskripsi, hasil, tag), blog (judul, ringkasan, label kategori, isi HTML), website (deskripsi, tag)
 
 - Blog: `title_en`, `excerpt_en`, `content_en`, `categoryLabel_en` — halaman artikel EN hanya dibuat bila `title_en` **dan** `content_en` terisi
-- Portofolio: `title_en`, `description_en`, `result_en`, `categoryLabel_en`
+- Portofolio: `title_en`, `description_en`, `result_en`, `categoryLabel_en`, `tags_en`
+- Website: `description_en`, `tags_en`
 - Blog/portofolio juga menerima `slug` untuk menentukan URL sendiri (default: dari judul)
 
 ## Website hasil buatan (`data/websites.json`)

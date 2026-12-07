@@ -250,7 +250,7 @@ input,textarea,select{font-family:var(--sans);}
 #blog-color-prev{width:75px;height:56px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;border:1px solid var(--border);transition:background .3s;}
 
 /* TOAST */
-#admin-toast{position:fixed;bottom:1.75rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--fg);color:#fff;padding:.82rem 1.6rem;border-radius:100px;font-size:.82rem;z-index:500;transition:transform .4s var(--ease);white-space:nowrap;pointer-events:none;}
+#admin-toast{position:fixed;bottom:1.75rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--fg);color:#fff;padding:.82rem 1.6rem;border-radius:100px;font-size:.82rem;z-index:500;transition:transform .4s var(--ease);width:max-content;max-width:min(640px,calc(100vw - 2rem));text-align:center;line-height:1.5;pointer-events:none;}
 #admin-toast.show{transform:translateX(-50%) translateY(0);}
 
 /* RESPONSIVE */
@@ -378,7 +378,7 @@ input,textarea,select{font-family:var(--sans);}
         <span style="font-size:1.25rem;flex-shrink:0">🚀</span>
         <span>
           <strong style="color:var(--fg)">Online Mode:</strong>
-          Edit karya di sini → klik <strong>Deploy</strong> → data langsung ter-push ke GitHub → Netlify otomatis update.
+          Isi karya dalam bahasa Indonesia → klik <strong>Deploy</strong> → versi Inggris dibuat otomatis, data ter-push ke GitHub, Netlify update.
         </span>
       </div>
       <div id="admin-list"></div>
@@ -691,12 +691,9 @@ input,textarea,select{font-family:var(--sans);}
 
       <div class="fdiv">Deskripsi</div>
       <div class="fg">
-        <label class="fl" for="s-desc">Deskripsi (Indonesia) <span class="fr">*</span></label>
+        <label class="fl" for="s-desc">Deskripsi <span class="fr">*</span></label>
         <textarea class="ft" id="s-desc" rows="3" placeholder="Apa isi situsnya, fitur utamanya..." required></textarea>
-      </div>
-      <div class="fg">
-        <label class="fl" for="s-desc-en">Deskripsi (English)</label>
-        <textarea class="ft" id="s-desc-en" rows="3" placeholder="Opsional. Kalau kosong, versi EN memakai deskripsi Indonesia."></textarea>
+        <div class="fhint">Cukup bahasa Indonesia. Versi Inggris diterjemahkan otomatis saat Deploy.</div>
       </div>
     </form>
   </div>
@@ -712,7 +709,7 @@ input,textarea,select{font-family:var(--sans);}
 
 <div id="admin-toast"></div>
 
-<script src="../assets/js/storage.js?v=20261207"></script>
-<script src="admin.js?v=20261207"></script>
+<script src="../assets/js/storage.js?v=20261207b"></script>
+<script src="admin.js?v=20261207b"></script>
 </body>
 </html>

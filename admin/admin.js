@@ -253,7 +253,7 @@
             <span style="font-size:1.25rem;flex-shrink:0">🚀</span>
             <span>
               <strong style="color:var(--fg)">Online Mode:</strong>
-              Edit artikel di sini → klik <strong>Deploy</strong> → data langsung ter-push ke GitHub → Netlify otomatis update.
+              Tulis artikel dalam bahasa Indonesia → klik <strong>Deploy</strong> → versi Inggris dibuat otomatis, data ter-push ke GitHub, Netlify update.
             </span>
           </div>
           <div id="blog-list"></div>`;
@@ -300,7 +300,7 @@
             <span style="font-size:1.25rem;flex-shrink:0">🌐</span>
             <span>
               <strong style="color:var(--fg)">Website:</strong>
-              Situs buatan kita yang tampil di bagian <em>Website</em> halaman Portofolio. Drag untuk mengurutkan, lalu klik <strong>Deploy</strong>.
+              Situs buatan kita yang tampil di bagian <em>Website</em> halaman Portofolio. Isi dalam bahasa Indonesia saja; versi Inggris dibuat otomatis saat <strong>Deploy</strong>. Drag untuk mengurutkan.
             </span>
           </div>
           <div id="site-list"></div>`;
@@ -331,7 +331,7 @@
             <span style="font-size:1.25rem;flex-shrink:0">🚀</span>
             <span>
               <strong style="color:var(--fg)">Online Mode:</strong>
-              Edit karya di sini → klik <strong>Deploy</strong> → data langsung ter-push ke GitHub → Netlify otomatis update.
+              Isi karya dalam bahasa Indonesia → klik <strong>Deploy</strong> → versi Inggris dibuat otomatis, data ter-push ke GitHub, Netlify update.
             </span>
           </div>
           <div id="admin-list"></div>`;
@@ -682,7 +682,20 @@
       });
       const result = await res.json();
       if (res.ok && result.success) {
-        toast('✓ ' + type + '.json berhasil di-deploy ke GitHub!');
+        // Simpan data hasil server (sudah berisi terjemahan Inggris) sebagai salinan lokal
+        if (Array.isArray(result.data)) {
+          if (type === 'blog') { localStorage.setItem(KYD_BLOG_KEY, JSON.stringify(result.data)); allBlogPosts = BlogStorage.getAll(); }
+          else if (type === 'websites') { WebsiteStorage.setAll(result.data); allSites = WebsiteStorage.getAll(); }
+          else if (type === 'portfolio') { localStorage.setItem(KYD_KEY, JSON.stringify(result.data)); allItems = PortfolioStorage.getAll(); }
+        }
+        const i18n = result.i18n || {};
+        if (i18n.error) {
+          toast('✓ Deploy berhasil, tapi terjemahan Inggris gagal: ' + i18n.error + '. Versi EN memakai teks Indonesia dulu.', 7000);
+        } else if (i18n.translated) {
+          toast('✓ Deploy berhasil · ' + i18n.translated + ' teks diterjemahkan ke Inggris', 4500);
+        } else {
+          toast('✓ ' + type + '.json berhasil di-deploy ke GitHub!');
+        }
         if (type === 'blog') BlogStorage.clearDraft();
         else if (type === 'gallery') GalleryStorage.clearDraft();
         else if (type === 'websites') WebsiteStorage.clearDraft();
@@ -954,7 +967,6 @@
     setVal('s-year', s.year);
     setVal('s-tags', (s.tags || []).join(', '));
     setVal('s-desc', s.description || '');
-    setVal('s-desc-en', s.description_en || '');
     s.image ? showSitePreview(s.image) : hideSitePreview();
     setSiteStatus('');
     setText('site-panel-title', 'Edit Website');
@@ -1027,7 +1039,6 @@
       year: ($('s-year')?.value || '').trim() || String(new Date().getFullYear()),
       tags: ($('s-tags')?.value || '').split(',').map(t => t.trim()).filter(Boolean),
       description,
-      description_en: ($('s-desc-en')?.value || '').trim(),
       image: sitePendingImg,
     };
 
@@ -1410,11 +1421,11 @@
 
   /* ── TOAST ─────────────────────────────────────────────── */
   let toastT;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = $('admin-toast'); if (!t) return;
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove('show'), 3200);
+    toastT = setTimeout(() => t.classList.remove('show'), ms || 3200);
   }
 
   /* ── UTILS ─────────────────────────────────────────────── */
