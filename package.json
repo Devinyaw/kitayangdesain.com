@@ -1,8 +1,22 @@
 {
   "name": "kitayangdesain",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/dev.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "password": "node tools/set-password.mjs"
+  },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2"
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1",
+    "sanitize-html": "^2.19.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
   }
 }

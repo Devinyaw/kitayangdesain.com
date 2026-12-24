@@ -1,5 +1,5 @@
 /* ============================================================
-   Auto-translate ID → EN with DeepL, run by deploy.mjs before commit.
+   Auto-translate ID → EN with DeepL, run by publish.mjs before saving.
 
    For every translatable field `f`, the English text goes in `f_en`.
    `_i18n[f]` stores a short hash of the Indonesian source that `f_en` was

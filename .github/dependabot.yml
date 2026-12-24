@@ -1,0 +1,8 @@
+# Usulan pembaruan paket tiap minggu; perbaikan keamanan datang lebih cepat
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      semua: { patterns: ['*'] }
