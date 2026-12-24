@@ -27,6 +27,7 @@ Semua variabel ada di [.env.example](.env.example).
 ```bash
 npm install
 npm run dev     # situs + admin di http://localhost:8888, database lokal di .dev-data/
+npm run lan     # sama, dan situsnya bisa dibuka perangkat lain di jaringan yang sama (admin tidak)
 npm test        # tes otomatis
 npm run build   # hanya membangun dist/
 ```

@@ -157,6 +157,23 @@
     }, { passive: true });
   });
 
+  /* ── Figures count up once, when they come into view ──── */
+  var figures = $('.figures-list');
+  if (figures && !reduceMotion && 'IntersectionObserver' in window) {
+    var counting = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      counting.disconnect();
+      var numbers = $$('[data-count]', figures).map(function (el) { return { el: el, to: Number(el.textContent) }; });
+      var start = performance.now();
+      requestAnimationFrame(function step(now) {
+        var t = Math.min(1, Math.max(0, now - start) / 1400), k = 1 - Math.pow(1 - t, 4);
+        numbers.forEach(function (n) { n.el.textContent = Math.round(n.to * k); });
+        if (t < 1) requestAnimationFrame(step);
+      });
+    }, { threshold: .4 });
+    counting.observe(figures);
+  }
+
   /* ── Portfolio: filter + detail modal ─────────────────── */
   var worksData = $('#works-data');
   if (worksData) {

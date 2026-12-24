@@ -549,6 +549,8 @@ function homePage(lang) {
 
   const body = `
 <section class="hero" aria-labelledby="hero-title">
+  <div class="hero-top">
+  <canvas class="hero-dots" aria-hidden="true"></canvas>
   <div class="container hero-inner">
     <h1 class="display" id="hero-title">${h.heading}</h1>
     <div class="hero-side">
@@ -559,12 +561,14 @@ function homePage(lang) {
       </div>
     </div>
   </div>
+  </div>
   ${shelfHtml}
 </section>
+<script src="/assets/js/dots.js?v=${hashFile('assets/js/dots.js')}" defer></script>
 
 <section class="figures" aria-label="${esc(h.statsLabel)}">
   <dl class="container figures-list">
-    ${[...h.stats, { n: t.venture.items.length, suffix: '', label: h.ventureStat }].map((s) => `<div><dt>${esc(s.label)}</dt><dd>${s.n}${s.suffix}</dd></div>`).join('\n    ')}
+    ${[...h.stats, { n: t.venture.items.length, suffix: '', label: h.ventureStat }].map((s) => `<div><dt>${esc(s.label)}</dt><dd><span data-count>${s.n}</span>${s.suffix ? `<sup>${s.suffix}</sup>` : ''}</dd></div>`).join('\n    ')}
   </dl>
 </section>
 

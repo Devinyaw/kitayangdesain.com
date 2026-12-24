@@ -6,6 +6,7 @@
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize, sep, dirname } from 'node:path';
@@ -22,6 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = process.env.DEV_DATA_DIR || join(ROOT, '.dev-data');
 const DIST = join(ROOT, 'dist');
 const PORT = Number(process.env.PORT || 8888);
+const LAN = process.argv.includes('--lan');
 delete process.env.RESEND_API_KEY; // never e-mail from a test
 
 mkdirSync(DATA, { recursive: true });
@@ -55,6 +57,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 async function answer(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const send = async (r) => { const set = r.headers.getSetCookie(); res.writeHead(r.status, { ...Object.fromEntries(r.headers), ...(set.length ? { 'set-cookie': set } : {}) }); res.end(Buffer.from(await r.arrayBuffer())); };
+  /* Other devices see the website only: without HTTPS the admin password would be readable on the network */
+  const here = /^(::1|(::ffff:)?127\.)/.test(req.socket.remoteAddress || '');
+  const refuse = () => { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Panel admin hanya bisa dibuka dari komputer yang menjalankan server.'); };
+  if (!here && url.pathname !== '/api/contact' && api[url.pathname]) return refuse();
   if (api[url.pathname]) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
@@ -64,9 +70,10 @@ async function answer(req, res) {
     }), { ip: req.socket.remoteAddress }));
   }
   let path = decodeURIComponent(url.pathname);
-  if (path === '/admin') { res.writeHead(302, { Location: '/admin/' }); return res.end(); }
+  if (here && path === '/admin') { res.writeHead(302, { Location: '/admin/' }); return res.end(); }
   if (path.endsWith('/')) path += 'index.html';
   const file = normalize(join(DIST, path));
+  if (!here && `${file}${sep}`.toLowerCase().startsWith(join(DIST, 'admin').toLowerCase() + sep)) return refuse();
   let body = file.startsWith(DIST + sep) && path !== '/_headers' ? await readFile(file).catch(() => null) : null;
   if (!body && path.startsWith('/assets/img/content/')) return send(await imageFn(new Request(url)));
   /* Browsers ask for a video in pieces, as Netlify serves it */
@@ -84,6 +91,9 @@ async function answer(req, res) {
 
 if (!(await build()).ok) process.exit(1);
 const serve = (req, res) => answer(req, res).catch((err) => { console.error(err); res.writeHead(500); res.end('error'); });
-/* This computer only. Windows tries "localhost" over IPv6 first, so answer there as well */
+/* This computer only, unless started with --lan. Windows tries "localhost" over IPv6 first, so answer there as well */
 createServer(serve).on('error', () => {}).listen(PORT, '::1');
-createServer(serve).listen(PORT, '127.0.0.1', () => console.log(`\n  Situs : http://localhost:${PORT}/\n  Admin : http://localhost:${PORT}/admin/  (admin / ${process.env.DEV_PASSWORD ? 'DEV_PASSWORD' : password})\n`));
+createServer(serve).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
+  const others = LAN ? Object.values(networkInterfaces()).flat().filter((n) => n.family === 'IPv4' && !n.internal).map((n) => `  Perangkat lain di jaringan ini: http://${n.address}:${PORT}/\n`).join('') : '';
+  console.log(`\n  Situs : http://localhost:${PORT}/\n  Admin : http://localhost:${PORT}/admin/  (admin / ${process.env.DEV_PASSWORD ? 'DEV_PASSWORD' : password})\n${others}`);
+});
