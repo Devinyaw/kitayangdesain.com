@@ -116,17 +116,14 @@
     });
   }
 
-  /* ── One of a row is open: hero shelf and website list ── */
+  /* ── One of a row is open: website list ────────────── */
   $$('[data-pick]').forEach(function (list) {
     var items = Array.prototype.slice.call(list.children);
-    var hero = list.getAttribute('data-pick') === 'shelf' && list.closest('.hero');
-    var notes = hero ? $$('.shelf-notes p') : [];
     var small = window.matchMedia('(max-width: 860px)');
     var touch = false, timer;
     function pick(i) {
       if (!items[i] || items[i].classList.contains('is-open')) return;
       items.forEach(function (li, k) { li.classList.toggle('is-open', k === i); });
-      notes.forEach(function (p, k) { p.classList.toggle('is-open', k === i); });
     }
     list.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; }, true);
     items.forEach(function (li, i) {
@@ -148,31 +145,7 @@
       var next = step && items[items.indexOf(e.target.closest('li')) + step];
       if (next) { e.preventDefault(); $('a', next).focus(); }
     });
-    /* On a phone the shelf is swiped: the plate in view is the open one */
-    if (hero) list.addEventListener('scroll', function () {
-      if (!small.matches) return;
-      var x = list.scrollLeft, end = x + list.clientWidth >= list.scrollWidth - 4, best = 0;
-      items.forEach(function (li, i) { if (Math.abs(li.offsetLeft - items[0].offsetLeft - x) < Math.abs(items[best].offsetLeft - items[0].offsetLeft - x)) best = i; });
-      pick(end ? items.length - 1 : best);
-    }, { passive: true });
   });
-
-  /* ── Figures count up once, when they come into view ──── */
-  var figures = $('.figures-list');
-  if (figures && !reduceMotion && 'IntersectionObserver' in window) {
-    var counting = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      counting.disconnect();
-      var numbers = $$('[data-count]', figures).map(function (el) { return { el: el, to: Number(el.textContent) }; });
-      var start = performance.now();
-      requestAnimationFrame(function step(now) {
-        var t = Math.min(1, Math.max(0, now - start) / 1400), k = 1 - Math.pow(1 - t, 4);
-        numbers.forEach(function (n) { n.el.textContent = Math.round(n.to * k); });
-        if (t < 1) requestAnimationFrame(step);
-      });
-    }, { threshold: .4 });
-    counting.observe(figures);
-  }
 
   /* ── Portfolio: filter + detail modal ─────────────────── */
   var worksData = $('#works-data');

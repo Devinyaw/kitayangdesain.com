@@ -178,6 +178,8 @@ const defaultOgImage = works.find((w) => w.images[0])?.images[0] || SITE.ogImage
 /* ── Asset versions (cache busting) ──────────────────────── */
 const CSS = `/assets/css/site.css?v=${hashFile('assets/css/site.css')}`;
 const JS = `/assets/js/site.js?v=${hashFile('assets/js/site.js')}`;
+const HOME_CSS = `/assets/css/home.css?v=${hashFile('assets/css/home.css')}`;
+const HOME_JS = `/assets/js/home.js?v=${hashFile('assets/js/home.js')}`;
 
 /* ── Icons ───────────────────────────────────────────────── */
 const icon = {
@@ -329,7 +331,7 @@ ${alternates?.[other] ? `<meta property="og:locale:alternate" content="${T[other
 <link rel="manifest" href="/assets/img/fav/site.webmanifest">
 <link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${CSS}">
+<link rel="stylesheet" href="${key === 'home' ? HOME_CSS : CSS}">
 ${jsonld.filter(Boolean).map((j) => `<script type="application/ld+json">${jsonScript({ '@context': 'https://schema.org', ...j })}</script>`).join('\n')}
 </head>
 <body class="page-${key}">
@@ -342,7 +344,7 @@ ${footer(lang)}
 <button class="to-top" type="button" aria-label="${esc(t.toTop)}">${icon.arrowUp}</button>
 <div class="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="kyd-strings">${jsonScript(clientStrings)}</script>
-<script src="${JS}" defer></script>
+<script src="${JS}" defer></script>${key === 'home' ? `\n<script src="${HOME_JS}" defer></script>` : ''}
 </body>
 </html>
 `;
@@ -519,104 +521,139 @@ function workModal(lang) {
 </dialog>`;
 }
 
+const ctaBand = (lang) => `
+<section class="cta" aria-labelledby="cta-title">
+  <div class="container cta-inner">
+    <div>
+      <h2 class="h1" id="cta-title">${plain(T[lang].home.cta.heading)}</h2>
+      <p class="lead">${esc(T[lang].home.cta.lead)}</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-accent" href="${url(lang, 'collab')}">${esc(T[lang].home.cta.primary)}</a>
+      <a class="btn btn-ghost-light" href="${SITE.whatsapp}" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</section>`;
+
 /* ── Pages ───────────────────────────────────────────────── */
-/* The shelf: real projects side by side, each on its own brand colour */
-/* Hero: five projects side by side, one of them open. Pointing, focusing,
-   tapping or swiping opens another one (site.js); the first is open without it. */
-function shelf(lang) {
-  const p = url(lang, 'portfolio');
-  const featured = [...stills].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || byOrder(a, b)).slice(0, 5);
-  const plates = [
-    ...featured.map((w) => ({ href: `${p}#${w.slug}`, name: loc(w, 'title', lang), kind: catLabel(w, lang), image: w.images[0], color: w.color, work: w.slug, cat: w.category, item: w })),
-    ...websites.filter((s) => s.image && s.host !== new URL(SITE.url).host).map((s) => ({ href: `${p}#websites`, name: s.name, kind: 'Website', image: s.image, color: '#8FA3B5', site: true, item: s })),
-  ].slice(0, 5);
-  return { featured, html: `<ul class="shelf" role="list" data-pick="shelf">
-    ${plates.map((x, i) => `<li class="${i ? '' : 'is-open'}" style="--c:${x.color}"><a class="plate${x.site ? ' plate--site' : ''}" href="${x.href}"${x.work ? ` data-work="${x.work}" data-cat="${x.cat}"` : ''}>
-      <span class="plate-media">${x.image ? `<img src="${x.image}" alt="" decoding="async">` : `<span class="plate-word" aria-hidden="true">${esc(x.name)}</span>`}</span>
-      <span class="plate-label"><span class="plate-name">${esc(x.name)}</span><span class="plate-kind">${esc(x.kind)}</span></span>
-    </a></li>`).join('\n    ')}
-  </ul>
-  <div class="container shelf-foot">
-    <div class="shelf-notes">${plates.map((x, i) => `<p class="${i ? '' : 'is-open'}"${isFallback(x.item, 'description', lang) ? ' lang="id"' : ''}>${esc(truncate(loc(x.item, 'description', lang), 170))}</p>`).join('')}</div>
-    <a class="text-link" href="${p}">${esc(T[lang].home.work.all)}</a>
-  </div>` };
+/* The home page has its own look: assets/css/home.css and assets/js/home.js */
+const homeHead = ({ eyebrow, heading, lead, center = false, action = '', id }) => `
+      <div class="section-head${center ? ' section-head--center' : ''}${action ? ' section-head--split' : ''}" data-reveal>
+        <div>
+          <p class="eyebrow">${esc(eyebrow)}</p>
+          <h2 class="h2" id="${id}">${heading}</h2>
+          ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+        </div>
+        ${action}
+      </div>`;
+
+function workCard(w, lang) {
+  const title = loc(w, 'title', lang);
+  return `<a class="work-card" href="${url(lang, 'portfolio')}#${w.slug}" data-work="${w.slug}" data-cat="${esc(w.category)}">
+      <div class="work-media" style="--c:${w.color}">${w.images[0]
+    ? `<img src="${w.images[0]}" alt="${esc(`${title}, ${catLabel(w, lang)}`)}" loading="lazy" decoding="async">`
+    : `<span class="work-placeholder" aria-hidden="true">${esc(title)}</span>`}<span class="work-arrow" aria-hidden="true">${icon.arrowUpRight}</span></div>
+      <div class="work-body">
+        <div>
+          <span class="work-cat">${esc(catLabel(w, lang))}</span>
+          <h3 class="work-title">${esc(title)}</h3>
+        </div>
+        ${w.year ? `<span class="work-year">${esc(w.year)}</span>` : ''}
+      </div>
+    </a>`;
 }
+
+/* An article without a cover gets its symbol on its own colour */
+const homePost = (p, lang) => (p.image ? postCard(p, lang) : postCard(p, lang).replace('<div class="post-body">',
+  () => `<div class="post-thumb" style="--c:${validColor(p.color, '#C8A96E')}"><span class="post-glyph" aria-hidden="true">${esc(p.emoji || '✦')}</span></div>
+      <div class="post-body">`));
 
 function homePage(lang) {
   const t = T[lang], h = t.home;
-  const { featured, html: shelfHtml } = shelf(lang);
+  const featured = [...stills].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || byOrder(a, b)).slice(0, 6);
+  const wideLast = featured.length > 1 && (featured.length - 1) % 2 === 1;
   const latest = posts.slice(0, 3);
+  const portfolioUrl = url(lang, 'portfolio');
 
   const body = `
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-top">
-  <canvas class="hero-dots" aria-hidden="true"></canvas>
+  <canvas class="hero-field" aria-hidden="true"></canvas>
   <div class="container hero-inner">
-    <h1 class="display" id="hero-title">${h.heading}</h1>
-    <div class="hero-side">
+    <p class="eyebrow eyebrow--rule hero-anim">${esc(h.eyebrow)}</p>
+    <h1 class="display hero-anim" id="hero-title">${h.heading}</h1>
+    <div class="hero-foot hero-anim">
       <p class="lead">${esc(h.lead)}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="${url(lang, 'collab')}">${esc(h.secondary)}</a>
-        <a class="btn btn-outline" href="${url(lang, 'portfolio')}">${esc(h.primary)}</a>
+        <a class="btn btn-primary" href="#work">${esc(h.primary)} ${icon.arrow}</a>
+        <a class="btn btn-outline" href="${url(lang, 'collab')}">${esc(h.secondary)}</a>
       </div>
     </div>
   </div>
+</section>
+
+<section class="stats" aria-label="${esc(h.statsLabel)}">
+  <div class="container">
+    <ul class="stats-list" role="list">
+      ${[...h.stats, { n: t.venture.items.length, suffix: '', label: h.ventureStat }].map((s) => `<li><span class="stat-num" data-count="${s.n}" data-suffix="${s.suffix}">${s.n}${s.suffix}</span><span class="stat-label">${esc(s.label)}</span></li>`).join('\n      ')}
+    </ul>
   </div>
-  ${shelfHtml}
-</section>
-<script src="/assets/js/dots.js?v=${hashFile('assets/js/dots.js')}" defer></script>
-
-<section class="figures" aria-label="${esc(h.statsLabel)}">
-  <dl class="container figures-list">
-    ${[...h.stats, { n: t.venture.items.length, suffix: '', label: h.ventureStat }].map((s) => `<div><dt>${esc(s.label)}</dt><dd><span data-count>${s.n}</span>${s.suffix ? `<sup>${s.suffix}</sup>` : ''}</dd></div>`).join('\n    ')}
-  </dl>
 </section>
 
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="container">
+    ${homeHead({ eyebrow: h.work.eyebrow, heading: h.work.heading, lead: h.work.lead, id: 'work-title' })}
+    <ul class="work-grid" role="list">
+      ${featured.map((w, i) => `<li class="${i === 0 || (wideLast && i === featured.length - 1) ? 'is-wide' : ''}" data-reveal>${workCard(w, lang)}</li>`).join('\n      ')}
+    </ul>
+    <div class="section-foot"><a class="btn btn-outline" href="${portfolioUrl}">${esc(h.work.all)} ${icon.arrow}</a></div>
+  </div>
+</section>
 
 ${workModal(lang)}
 <script type="application/json" id="works-data">${worksJson(featured, lang)}</script>
 
 <section class="section section--surface" aria-labelledby="services-title">
-  <div class="container split">
-    <h2 class="h2" id="services-title">${plain(h.services.heading)}</h2>
-    ${serviceList(lang)}
+  <div class="container">
+    ${homeHead({ eyebrow: h.services.eyebrow, heading: h.services.heading, id: 'services-title' })}
+    <ol class="services" role="list">
+      ${h.services.items.map((d, i) => `<li class="service" data-reveal><span class="service-num" aria-hidden="true">${pad(i + 1)}</span><h3>${esc(SERVICE_NAMES[i])}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ol>
   </div>
 </section>
 
 <section class="section" aria-labelledby="process-title">
   <div class="container">
-    ${sectionHead({ heading: h.process.heading, id: 'process-title' })}
+    ${homeHead({ eyebrow: h.process.eyebrow, heading: h.process.heading, center: true, id: 'process-title' })}
     <ol class="process" role="list">
-      ${h.process.steps.map(([name, d], i) => `<li class="step" style="--i:${i}"><span class="step-num" aria-hidden="true">${i + 1}</span><h3>${esc(name)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+      ${h.process.steps.map(([name, d], i) => `<li class="step" data-reveal><span class="step-dot" aria-hidden="true">${i + 1}</span><div><h3>${esc(name)}</h3><p>${esc(d)}</p></div></li>`).join('\n      ')}
     </ol>
   </div>
 </section>
 
-<section class="clients" aria-labelledby="clients-title">
-  <div class="container split">
-    <h2 class="clients-title" id="clients-title">${esc(h.clientsLabel)}</h2>
-    <ul class="clients-list" role="list">${CLIENTS.map((c) => `<li>${esc(c)}</li>`).join(' ')}</ul>
+<section class="marquee" aria-label="${esc(h.clientsLabel)}">
+  <div class="marquee-track">
+    <ul class="marquee-list" role="list">${CLIENTS.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+    <ul class="marquee-list" role="list" aria-hidden="true">${CLIENTS.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
   </div>
 </section>
 
 ${latest.length ? `<section class="section" aria-labelledby="journal-title">
   <div class="container">
-    ${sectionHead({ heading: h.blog.heading, action: `<a class="btn btn-outline" href="${url(lang, 'blog')}">${esc(h.blog.all)}</a>`, id: 'journal-title' })}
+    ${homeHead({ eyebrow: h.blog.eyebrow, heading: h.blog.heading, action: `<a class="btn btn-outline" href="${url(lang, 'blog')}">${esc(h.blog.all)} ${icon.arrow}</a>`, id: 'journal-title' })}
     <ul class="post-grid" role="list">
-      ${latest.map((p) => `<li>${postCard(p, lang)}</li>`).join('\n      ')}
+      ${latest.map((p) => `<li data-reveal>${homePost(p, lang)}</li>`).join('\n      ')}
     </ul>
   </div>
 </section>` : ''}
 
 <section class="cta" aria-labelledby="cta-title">
-  <div class="container cta-inner">
-    <div>
-      <h2 class="h1" id="cta-title">${plain(h.cta.heading)}</h2>
-      <p class="lead">${esc(h.cta.lead)}</p>
-    </div>
+  <div class="container">
+    <p class="eyebrow">${esc(h.cta.eyebrow)}</p>
+    <h2 class="h1" id="cta-title">${h.cta.heading}</h2>
+    <p class="lead">${esc(h.cta.lead)}</p>
     <div class="btn-row">
-      <a class="btn btn-accent" href="${url(lang, 'collab')}">${esc(h.cta.primary)}</a>
-      <a class="btn btn-ghost-light" href="${SITE.whatsapp}" rel="noopener">WhatsApp</a>
+      <a class="btn btn-accent" href="${url(lang, 'collab')}">${esc(h.cta.primary)} ${icon.arrow}</a>
+      <a class="btn btn-ghost-light" href="mailto:${SITE.email}">${SITE.email}</a>
     </div>
   </div>
 </section>`;
@@ -661,7 +698,7 @@ ${cats.length > 2 ? `<div class="filter-bar">
 </section>
 </div>
 
-${videos.length ? `<section class="section section--tight videos-section" id="video" aria-labelledby="videos-title">
+${videos.length ? `<section class="section section--dark" id="video" aria-labelledby="videos-title">
   <div class="container">
     <h2 class="h2 rows-title" id="videos-title">${esc(p.videos)}</h2>
     <ul class="mosaic mosaic--film" role="list">
@@ -670,14 +707,14 @@ ${videos.length ? `<section class="section section--tight videos-section" id="vi
   </div>
 </section>` : ''}
 
-${websites.length ? `<section class="section section--surface sites-section" id="websites" aria-labelledby="sites-title">
+${websites.length ? `<section class="section section--surface" id="websites" aria-labelledby="sites-title">
   <div class="container">
     ${sectionHead({ heading: p.sites.heading, id: 'sites-title' })}
     ${siteIndex(lang)}
   </div>
 </section>` : ''}
 
-${gallery.length ? `<section class="section section--tight gallery-section" aria-labelledby="gallery-title">
+${gallery.length ? `<section class="section" aria-labelledby="gallery-title">
   <div class="container">
     <h2 class="h2 rows-title" id="gallery-title">${esc(p.gallery)}</h2>
     <ul class="mosaic gallery" role="list">
@@ -685,6 +722,8 @@ ${gallery.length ? `<section class="section section--tight gallery-section" aria
     </ul>
   </div>
 </section>` : ''}
+
+${ctaBand(lang)}
 
 ${workModal(lang)}
 
@@ -726,7 +765,7 @@ ${pageHead(s.heading, s.lead, `<a class="text-link" href="${url(lang, 'founder')
   </div>
 </section>
 
-<section class="section" aria-labelledby="values-title">
+<section class="section section--sand" aria-labelledby="values-title">
   <div class="container">
     ${sectionHead({ heading: s.valuesHeading, id: 'values-title' })}
     <ul class="values" role="list">
@@ -736,8 +775,8 @@ ${pageHead(s.heading, s.lead, `<a class="text-link" href="${url(lang, 'founder')
 </section>
 
 <section class="section section--surface" aria-labelledby="services-title">
-  <div class="container">
-    ${sectionHead({ heading: s.servicesHeading, id: 'services-title', action: `<a class="btn btn-outline" href="${url(lang, 'portfolio')}">${esc(h.work.all)}</a>` })}
+  <div class="container split">
+    <h2 class="h2" id="services-title">${plain(s.servicesHeading)}</h2>
     ${serviceList(lang)}
   </div>
 </section>
@@ -754,7 +793,8 @@ ${pageHead(s.heading, s.lead, `<a class="text-link" href="${url(lang, 'founder')
       </span>
     </a>
   </div>
-</section>`;
+</section>
+${ctaBand(lang)}`;
 
   return {
     key: 'profile', title: p.title, description: p.description, body,
@@ -788,8 +828,8 @@ function founderPage(lang) {
 </section>
 
 <section class="section section--surface" aria-labelledby="journey-title">
-  <div class="container-narrow">
-    ${sectionHead({ heading: p.journey.heading, id: 'journey-title' })}
+  <div class="container split">
+    <h2 class="h2" id="journey-title">${plain(p.journey.heading)}</h2>
     <ol class="timeline" role="list">
       ${p.timeline.map(([year, role, org, desc]) => `<li><span class="timeline-year">${esc(year)}</span><div><h3>${esc(role)}</h3><p class="timeline-org">${esc(org)}</p><p>${esc(desc)}</p></div></li>`).join('\n      ')}
     </ol>
@@ -859,7 +899,7 @@ ${pageHead(b.heading, b.lead)}
   <div class="container">
     ${featured ? `<div class="blog-featured">
       ${postCard(featured, lang, { variant: ' post-card--featured', heading: 'h2', eager: true })}
-      ${side.length ? `<ul class="post-side" role="list">${side.map((p) => `<li>${postCard(p, lang, { variant: ' post-card--compact', heading: 'h2', excerpt: false })}</li>`).join('')}</ul>` : ''}
+      ${side.length ? `<ul class="post-side" role="list">${side.map((p) => `<li>${postCard(p, lang, { variant: ' post-card--compact', heading: 'h2' })}</li>`).join('')}</ul>` : ''}
     </div>` : `<p class="muted">${esc(b.empty)}</p>`}
     ${more.length ? `<h2 class="h2 rows-title">${esc(b.more)}</h2>
     ${postRows(more, lang)}` : ''}
