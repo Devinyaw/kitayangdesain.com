@@ -13,7 +13,7 @@ Pengunjung hanya membuka halaman statis, jadi situs tetap cepat dan tetap online
 ## Pemasangan pertama di Netlify
 
 1. **Database.** Pilih salah satu:
-   - Netlify Database (hanya untuk paket berbasis kredit): *Data & Storage > Database > Create a database manually*.
+   - Netlify Database (hanya untuk paket berbasis kredit): dibuat dan disambungkan otomatis saat build, karena paket `@netlify/database` ada di `package.json`. Jangan hapus paket itu walaupun tidak dipanggil di kode.
    - Postgres lain, misalnya Neon: salin alamat koneksinya ke variabel `DATABASE_URL`.
 2. **Password admin.** Jalankan `npm install`, lalu `npm run password`, dan salin hasilnya ke variabel `ADMIN_PASS_HASH`.
 3. **Build hook.** *Project configuration > Developer settings > Continuous deployment > Build hooks*, buat satu untuk branch `root`, lalu salin alamatnya ke `BUILD_HOOK_URL`.

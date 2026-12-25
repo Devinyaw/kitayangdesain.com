@@ -13,6 +13,7 @@
     "password": "node tools/set-password.mjs"
   },
   "dependencies": {
+    "@netlify/database": "^2.0.6",
     "bcryptjs": "^3.0.3",
     "pg": "^8.23.1",
     "sanitize-html": "^2.19.0"
