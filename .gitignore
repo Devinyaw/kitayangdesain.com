@@ -4,3 +4,6 @@ dist/
 .env.*
 !.env.example
 .dev-data/
+
+# Made by npm install (tools/bundle-sanitize.mjs)
+functions/_lib/sanitize-html.gen.mjs

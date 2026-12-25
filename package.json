@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "postinstall": "node tools/bundle-sanitize.mjs",
     "build": "node tools/build.mjs",
     "dev": "node tools/dev.mjs",
     "lan": "node tools/dev.mjs --lan",
@@ -19,6 +20,7 @@
     "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "esbuild": "^0.28.2"
   }
 }

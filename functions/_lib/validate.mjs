@@ -1,6 +1,6 @@
 /* Checks and cleans everything the admin panel sends before it reaches the
    database. Unknown fields are dropped, article HTML goes through an allowlist. */
-import sanitizeHtml from 'sanitize-html';
+import sanitizeHtml from './sanitize-html.gen.mjs'; // made by tools/bundle-sanitize.mjs
 import { HttpError } from './http.mjs';
 import { parseVideo } from './video.mjs';
 
