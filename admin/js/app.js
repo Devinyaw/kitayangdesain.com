@@ -5,6 +5,7 @@ import { state, onChange, changes, load, refresh, publish, setList, checkLive, r
 import { problems, revert } from './draft.js';
 import { KINDS, listPage, editPage, galleryPage, nameOf } from './forms.js';
 import { inboxPage, historyPage, accountPage } from './pages.js';
+import { swipePages } from './swipe.js';
 
 const app = document.getElementById('app');
 const PAGES = [...Object.entries(KINDS).map(([type, k]) => ({ path: k.path, nav: k.nav, icon: k.icon, type })),
@@ -27,7 +28,7 @@ function signInForm(done, { again } = {}) {
   h('label', { class: 'check' }, show, h('span', {}, 'Tampilkan password')), error, go);
 }
 function signInPage() {
-  document.body.classList.remove('has-changes');
+  document.body.classList.remove('has-changes', 'editing');
   app.replaceChildren(h('main', { class: 'signin' }, h('div', { class: 'signin-box' }, h('h1', {}, 'Kitayangdesain'), h('p', { class: 'lead' }, 'Masuk untuk mengelola isi situs.'), signInForm(start), h('a', { class: 'signin-back', href: '/' }, 'Kembali ke situs'))));
   app.querySelector('input').focus();
 }
@@ -43,13 +44,21 @@ onSignedOut(() => {
 });
 
 /* ── Frame ── */
-let view = null, nav, bar, main;
+let view = null, nav, bar, main, pager;
+const phone = matchMedia('(max-width: 820px)'); // the same width as in admin.css
 function frame() {
   nav = h('nav', { class: 'nav', 'aria-label': 'Menu admin' });
   main = h('main', { class: 'main', id: 'main', tabIndex: -1 });
   bar = h('div', { class: 'publish-bar' });
   app.replaceChildren(h('div', { class: 'frame' }, h('aside', { class: 'side' }, h('p', { class: 'brand' }, 'Kitayangdesain'), nav,
     h('div', { class: 'side-foot' }, h('a', { href: '/', target: '_blank', rel: 'noopener' }, icon('open'), h('span', {}, 'Lihat situs')), h('button', { type: 'button', onclick: signOut }, icon('out'), h('span', {}, 'Keluar')))), main, bar));
+  const beside = (step) => PAGES[PAGES.indexOf(current().page) + step];
+  let ready = {};
+  pager = swipePages(main, {
+    enabled: () => phone.matches && !current().id && !document.querySelector('dialog[open]'),
+    peek: (step) => { const page = beside(step); return page ? (ready[page.path] ||= build(page)).el : null; },
+    go: (step) => { const page = beside(step); history.replaceState(null, '', `#${page.path}`); const made = ready[page.path]; ready = {}; made.draw?.(); route({ made }); },
+  });
 }
 async function signOut() {
   const n = changes().length;
@@ -76,14 +85,16 @@ function drawBar() {
   document.body.classList.toggle('has-changes', bar.children.length > 0);
 }
 let shown = '';
-function route({ keep } = {}) {
+const build = (page, id) => (page.type === 'gallery' ? galleryPage() : page.type ? (id ? editPage(page.type, id) : listPage(page.type))
+  : page.path === 'pesan' ? inboxPage(drawNav) : page.path === 'riwayat' ? historyPage() : accountPage());
+function route({ keep, made } = {}) {
+  pager.reset();
   const { page, id } = current(), key = `${page.path}/${id}`;
-  view = page.type === 'gallery' ? galleryPage() : page.type ? (id ? editPage(page.type, id) : listPage(page.type))
-    : page.path === 'pesan' ? inboxPage(drawNav) : page.path === 'riwayat' ? historyPage() : accountPage();
+  view = made || build(page, id);
+  document.body.classList.toggle('editing', !!id);
   main.replaceChildren(oldDraftNotice() || '', view.el);
   document.title = `${main.querySelector('h1')?.textContent || page.nav} | Admin Kitayangdesain`;
   drawNav();
-  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (!keep && shown && shown !== key) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
   shown = key;
 }
@@ -148,9 +159,16 @@ async function start() {
   started = true;
   frame(); route(); drawBar();
   checkLive();
-  api('messages').then((r) => { state.unread = r.messages.filter((m) => !m.read).length; drawNav(); }).catch(() => {});
+  countUnread();
   if (state.conflicts.length) toast('Sebagian draf Anda juga diubah orang lain. Pilih versinya saat meninjau.');
 }
+let counted = 0;
+function countUnread() {
+  counted = Date.now();
+  api('messages', { retry: false }).then((r) => { state.unread = r.messages.filter((m) => !m.read).length; drawNav(); }).catch(() => {});
+}
+/* An installed app stays open for days: look for new messages when it comes back */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started && Date.now() - counted > 60_000) countUnread(); });
 onChange(() => { if (!started || !main) return; drawNav(); drawBar(); view?.draw?.(); });
 addEventListener('hashchange', () => { if (started) route(); });
 addEventListener('kyd-redraw', () => route({ keep: true }));

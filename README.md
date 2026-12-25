@@ -18,7 +18,7 @@ Pengunjung hanya membuka halaman statis, jadi situs tetap cepat dan tetap online
 2. **Password admin.** Jalankan `npm install`, lalu `npm run password`, dan salin hasilnya ke variabel `ADMIN_PASS_HASH`.
 3. **Build hook.** *Project configuration > Developer settings > Continuous deployment > Build hooks*, buat satu untuk branch `root`, lalu salin alamatnya ke `BUILD_HOOK_URL`.
 4. **Deploy.** Build pertama membuat tabel dan mengisi database dari `data/*.json`. Setelah itu `data/` tidak dipakai lagi selama database terhubung.
-5. Masuk ke `/admin/` dengan nama pengguna `admin`.
+5. Masuk ke `/admin/` dengan nama pengguna `admin`. Di HP, admin bisa dipasang sebagai aplikasi: lihat menu Akun.
 
 Semua variabel ada di [.env.example](.env.example).
 

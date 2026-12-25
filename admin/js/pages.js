@@ -4,6 +4,7 @@ import { api } from './api.js';
 import { state, setList } from './state.js';
 import { TYPES } from './draft.js';
 import { KINDS } from './forms.js';
+import { installCard } from './install.js';
 
 const failed = (holder, retry) => (err) => holder.replaceChildren(h('p', { class: 'empty' }, `${err.message} `, button('Coba lagi', retry, { kind: 'btn-link' })));
 
@@ -108,5 +109,5 @@ export function accountPage() {
   }
   const load = () => api('account').then(draw).catch((e) => failed(holder, load)(e));
   load();
-  return { el: h('section', {}, h('header', { class: 'page-head' }, h('h1', {}, 'Akun')), holder) };
+  return { el: h('section', {}, h('header', { class: 'page-head' }, h('h1', {}, 'Akun')), installCard(), holder) };
 }
