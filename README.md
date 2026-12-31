@@ -57,10 +57,11 @@ Karya yang kolom **Video**-nya terisi di panel admin tampil di bagian Video. Tem
 ## Keamanan
 
 - Password disimpan sebagai hash bcrypt. Setelah 5 kali salah, login dari jaringan itu terkunci 15 menit. Setelah 25 kali salah dari mana pun, akun itu hanya bisa dibuka dari perangkat yang pernah dipakai masuk.
+- Login admin memakai captcha Cloudflare Turnstile (`TURNSTILE_SITEKEY` dan `TURNSTILE_SECRET`). Jawabannya diperiksa di server sebelum password. Alamat situs baru perlu didaftarkan juga di widget Turnstile-nya.
 - Formulir kontak menerima paling banyak 5 pesan per jaringan dan 60 pesan total per jam.
 - Sesi berlaku 8 jam, tersimpan di database, dan berakhir di server saat keluar atau saat password diganti.
 - Isi artikel disaring di server; skrip, SVG, dan gambar dari situs lain ditolak.
 - Semua versi terbitan 14 hari terakhir tersimpan, jadi isi yang dirusak bisa dipulihkan dari menu Riwayat.
 - Koneksi ke database selalu terenkripsi dan sertifikatnya diperiksa. Bila penyedia memakai sertifikat sendiri (misalnya Supabase), tambahkan `?sslmode=no-verify` pada `DATABASE_URL`.
 - `tests/attacks.test.mjs` memainkan serangan (SQL injection, XSS, credential stuffing, spam, dan lainnya) terhadap fungsi yang sebenarnya.
-- Header keamanan (CSP dan lainnya) ada di `tools/headers.mjs`. CSP melarang skrip inline dan skrip dari situs lain.
+- Header keamanan (CSP dan lainnya) ada di `tools/headers.mjs`. CSP melarang skrip inline dan skrip dari situs lain, kecuali captcha Cloudflare di halaman admin.

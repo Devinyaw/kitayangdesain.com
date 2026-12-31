@@ -139,7 +139,8 @@ textarea.rich-source { border: 0; border-radius: 0 0 6px 6px; min-height: 420px;
 #toasts { position: fixed; z-index: 10; right: 1rem; bottom: 5rem; display: grid; gap: .5rem; width: min(420px, calc(100vw - 2rem)); } .toast { display: flex; align-items: center; gap: .5rem; padding: .6rem .6rem .6rem 1rem; border-radius: 6px; background: var(--ink); color: var(--bg); box-shadow: 0 8px 28px rgba(26, 23, 20, .25); } .toast > span { flex: 1; } .toast .icon-btn { color: inherit; } .toast .icon-btn:hover { background: rgba(247, 244, 240, .14); color: inherit; } .toast-error { background: var(--bad); }
 
 /* Sign in */
-.signin { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; } .signin-box { width: min(380px, 100%); } .signin-box h1 { font-size: 2.75rem; margin-bottom: .5rem; } .signin-back { display: inline-block; margin-top: 1.25rem; color: var(--ink-2); }
+.signin { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; } .signin-box { width: min(380px, 100%); } .signin-box h1 { font-size: 2.75rem; margin-bottom: .5rem; } .captcha > div { min-height: 65px; } .captcha .hint:empty { display: none; }
+.signin-back { display: inline-block; margin-top: 1.25rem; color: var(--ink-2); }
 
 /* Phones and small tablets: a bar on top, the menu under the thumb, pages side by side */
 .steps { list-style: decimal; padding-left: 1.3rem; display: grid; gap: .35rem; } .card.install { margin-bottom: 1rem; }

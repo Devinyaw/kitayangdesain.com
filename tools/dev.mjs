@@ -25,6 +25,7 @@ const DIST = join(ROOT, 'dist');
 const PORT = Number(process.env.PORT || 8888);
 const LAN = process.argv.includes('--lan');
 delete process.env.RESEND_API_KEY; // never e-mail from a test
+delete process.env.TURNSTILE_SITEKEY; delete process.env.TURNSTILE_SECRET; // the captcha only knows the online addresses
 
 mkdirSync(DATA, { recursive: true });
 await openLocalDb(join(DATA, 'db'));

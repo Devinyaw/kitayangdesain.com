@@ -9,6 +9,9 @@ const BASE = {
   'font-src': "'self'", 'media-src': "'self'", 'connect-src': "'self'", 'frame-src': VIDEO_HOSTS.join(' '), 'manifest-src': "'self'", 'form-action': "'self'", 'base-uri': "'none'",
   'frame-ancestors': "'none'",
 };
+/* The admin sign-in shows Cloudflare's captcha; the public pages load nothing from elsewhere */
+const CAPTCHA = 'https://challenges.cloudflare.com';
+const ADMIN = { ...BASE, 'script-src': `'self' ${CAPTCHA}`, 'frame-src': `${BASE['frame-src']} ${CAPTCHA}` };
 const NO_STORE = 'no-store';
 const FOREVER = 'public, max-age=31536000, immutable';
 
@@ -22,7 +25,7 @@ export const HEADERS = {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     'Cross-Origin-Opener-Policy': 'same-origin',
   },
-  '/admin/*': { 'Cache-Control': NO_STORE, 'X-Robots-Tag': 'noindex, nofollow' },
+  '/admin/*': { 'Content-Security-Policy': csp(ADMIN), 'Cache-Control': NO_STORE, 'X-Robots-Tag': 'noindex, nofollow' },
   '/build.json': { 'Cache-Control': NO_STORE, 'X-Robots-Tag': 'noindex' },
   '/assets/css/*': { 'Cache-Control': FOREVER },  // versioned with ?v=hash
   '/assets/js/*': { 'Cache-Control': FOREVER },   // versioned with ?v=hash

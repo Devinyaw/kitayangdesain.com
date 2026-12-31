@@ -7,7 +7,7 @@ export const PASSWORD = 'kata-sandi-uji-coba';
 export const rebuilds = [];
 
 export async function setup() {
-  delete process.env.DEEPL_API_KEY; delete process.env.RESEND_API_KEY;
+  delete process.env.TURNSTILE_SITEKEY; delete process.env.TURNSTILE_SECRET; delete process.env.DEEPL_API_KEY; delete process.env.RESEND_API_KEY;
   process.env.ADMIN_PASS_HASH = bcrypt.hashSync(PASSWORD, 4);
   useRebuild(async () => { rebuilds.push(1); return { ok: true }; });
   const lite = await openLocalDb();

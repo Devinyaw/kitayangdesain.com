@@ -2,6 +2,7 @@ import { handler, json, readJson, HttpError } from './_lib/http.mjs';
 import { rows } from './_lib/db.mjs';
 import { knownDevice, rememberDevice, startSession, SESSION_HOURS } from './_lib/session.mjs';
 import { countAttempt, checkPassword, isLeaked } from './_lib/accounts.mjs';
+import { assertHuman, captchaKey } from './_lib/captcha.mjs';
 
 /* First sign-in on an empty database: user "admin" with the password behind
    ADMIN_PASS_HASH. After that the account lives in the database only. */
@@ -13,9 +14,12 @@ async function findAdmin(username) {
   return n === 0 && username === 'admin' && hash ? { username, password_hash: hash, first: true } : null;
 }
 
-export default handler(['POST'], async (req, context) => {
+export default handler(['GET', 'POST'], async (req, context) => {
+  if (req.method === 'GET') return json({ captcha: captchaKey() });
   const body = await readJson(req, 4096);
   const username = String(body.username || '').trim().toLowerCase().slice(0, 60);
+  /* Before anything is counted: a bot can then not lock the owner out either */
+  await assertHuman(req, body.captcha, context.ip);
   const succeeded = await countAttempt('ip', context.ip);
   /* Stolen password lists are tried from thousands of addresses at once: the
      account itself has a limit too, except on a device its owner used before. */
@@ -34,4 +38,4 @@ export default handler(['POST'], async (req, context) => {
   return json({ username: admin.username, hours: SESSION_HOURS }, 200, cookies.map((c) => ['Set-Cookie', c]));
 });
 
-export const config = { path: '/api/login', rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
+export const config = { path: '/api/login', rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
