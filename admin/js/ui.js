@@ -13,6 +13,8 @@ export function h(tag, props = {}, ...children) {
 }
 
 const PATHS = {
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  'eye-off': 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 4l16 16',
   work: 'M4 7h16v12H4zM9 7V5h6v2', article: 'M6 4h9l4 4v12H6zM9 12h7M9 16h5', site: 'M3 5h18v14H3zM3 9h18', gallery: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
   inbox: 'M4 5h16v14H4zM4 13h5l1 2h4l1-2h5', history: 'M12 7v5l3 2M4 12a8 8 0 1 0 3-6.2M4 4v4h4', account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5',
   up: 'M6 14l6-6 6 6', down: 'M6 10l6 6 6-6', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', plus: 'M12 5v14M5 12h14', back: 'M14 6l-6 6 6 6', open: 'M8 7h9v9M17 7L7 17', close: 'M6 6l12 12M18 6L6 18',
@@ -27,6 +29,15 @@ export function icon(name) {
   return svg;
 }
 export const button = (label, onclick, { kind = '', ...props } = {}) => h('button', { type: 'button', class: `btn ${kind}`, onclick, ...props }, label);
+/* A password field with an eye that shows what was typed */
+export function withEye(input) {
+  const eye = iconButton('eye', 'Tampilkan password', () => {
+    const shown = input.type === 'password', label = shown ? 'Sembunyikan password' : 'Tampilkan password';
+    input.type = shown ? 'text' : 'password';
+    eye.title = label; eye.setAttribute('aria-label', label); eye.replaceChildren(icon(shown ? 'eye-off' : 'eye'));
+  });
+  return h('div', { class: 'secret' }, input, eye);
+}
 export const iconButton = (name, label, onclick, props = {}) => h('button', { type: 'button', class: 'icon-btn', title: label, 'aria-label': label, onclick, ...props }, icon(name));
 
 export function toast(text, { action, onaction, error, ms = 6000 } = {}) {

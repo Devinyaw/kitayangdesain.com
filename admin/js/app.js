@@ -1,5 +1,5 @@
 /* Admin panel: sign in, navigation and publishing. */
-import { h, button, icon, toast, dialog, confirmDialog, download, uid } from './ui.js';
+import { h, button, icon, withEye, toast, dialog, confirmDialog, download, uid } from './ui.js';
 import { api, onSignedOut } from './api.js';
 import { state, onChange, changes, load, refresh, publish, setList, checkLive, rebuild } from './state.js';
 import { problems, revert } from './draft.js';
@@ -16,7 +16,6 @@ const PAGES = [...Object.entries(KINDS).map(([type, k]) => ({ path: k.path, nav:
 function signInForm(done, { again } = {}) {
   const user = h('input', { type: 'text', id: uid(), name: 'username', autocomplete: 'username', autocapitalize: 'none', required: true, value: state.user });
   const pass = h('input', { type: 'password', id: uid(), name: 'password', autocomplete: 'current-password', required: true });
-  const show = h('input', { type: 'checkbox', onchange: () => { pass.type = show.checked ? 'text' : 'password'; } });
   const human = captcha(), error = h('p', { class: 'form-error', role: 'alert', hidden: true }), go = h('button', { type: 'submit', class: 'btn btn-primary btn-block' }, 'Masuk');
   return h('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault(); go.disabled = true; go.textContent = 'Memeriksa…'; error.hidden = true;
@@ -31,8 +30,8 @@ function signInForm(done, { again } = {}) {
     }
     go.disabled = false; go.textContent = 'Masuk';
   } }, again && h('p', {}, 'Sesi Anda berakhir. Draf tetap tersimpan; masuk lagi untuk melanjutkan.'),
-  h('div', { class: 'field' }, h('label', { htmlFor: user.id }, 'Nama pengguna'), user), h('div', { class: 'field' }, h('label', { htmlFor: pass.id }, 'Password'), pass),
-  h('label', { class: 'check' }, show, h('span', {}, 'Tampilkan password')), human.el, error, go);
+  h('div', { class: 'field' }, h('label', { htmlFor: user.id }, 'Nama pengguna'), user), h('div', { class: 'field' }, h('label', { htmlFor: pass.id }, 'Password'), withEye(pass)),
+  human.el, error, go);
 }
 function signInPage() {
   document.body.classList.remove('has-changes', 'editing');

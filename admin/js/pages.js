@@ -1,5 +1,5 @@
 /* Inbox, history and account. */
-import { h, button, icon, toast, date, dateTime, dialog, confirmDialog, download, uid } from './ui.js';
+import { h, withEye, button, icon, toast, date, dateTime, dialog, confirmDialog, download, uid } from './ui.js';
 import { api } from './api.js';
 import { state, setList } from './state.js';
 import { TYPES } from './draft.js';
@@ -77,7 +77,7 @@ export function historyPage() {
 }
 
 /* ── Account ── */
-const password = (label, autocomplete, hint) => { const id = uid(); const el = h('input', { type: 'password', id, autocomplete, required: true }); return { el, field: h('div', { class: 'field' }, h('label', { htmlFor: id }, label), el, hint && h('p', { class: 'hint' }, hint)) }; };
+const password = (label, autocomplete, hint) => { const id = uid(); const el = h('input', { type: 'password', id, autocomplete, required: true }); return { el, field: h('div', { class: 'field' }, h('label', { htmlFor: id }, label), withEye(el), hint && h('p', { class: 'hint' }, hint)) }; };
 function form(fields, label, submit) {
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true }), go = h('button', { type: 'submit', class: 'btn btn-primary' }, label);
   return h('form', { class: 'stack', onsubmit: async (e) => {
